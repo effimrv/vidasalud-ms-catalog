@@ -40,6 +40,37 @@ class CatalogControllerTest {
     private ClinicalServiceRepository repo;
 
     @Test
+    void reservarDescuentaUnCupo() throws Exception {
+        when(repo.reservarCupo(1L)).thenReturn(1);
+
+        mvc.perform(post("/api/catalog/services/1/reservar")).andExpect(status().isOk());
+    }
+
+    @Test
+    void reservarSinCuposResponde409() throws Exception {
+        when(repo.reservarCupo(1L)).thenReturn(0);
+        when(repo.existsById(1L)).thenReturn(true);
+
+        mvc.perform(post("/api/catalog/services/1/reservar")).andExpect(status().isConflict());
+    }
+
+    @Test
+    void reservarUnaPrestacionInexistenteResponde404() throws Exception {
+        when(repo.reservarCupo(9L)).thenReturn(0);
+        when(repo.existsById(9L)).thenReturn(false);
+
+        mvc.perform(post("/api/catalog/services/9/reservar")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void liberarDevuelveUnCupo() throws Exception {
+        when(repo.liberarCupo(1L)).thenReturn(1);
+
+        mvc.perform(post("/api/catalog/services/1/liberar")).andExpect(status().isOk());
+        verify(repo).liberarCupo(1L);
+    }
+
+    @Test
     void listaLasPrestaciones() throws Exception {
         when(repo.findAll()).thenReturn(List.of(prestacion(1L, "Medicina General")));
 
